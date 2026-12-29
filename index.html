@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Досліджуємо будову атома — Самооцінювання навчальних результатів (8 клас)</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f8;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-2: #1e40af;
+      --accent: #0ea5e9;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      letter-spacing: 0.02em;
+    }
+    .telemetry {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .pill.timer { background: #eff6ff; border-color: #93c5fd; color: var(--primary-2); }
+    .pill.timer.urgent { background: var(--bad-bg); border-color: #fca5a5; color: var(--bad); }
+    .pill.focus-warn { background: var(--warn-bg); border-color: #fcd34d; color: var(--warn); }
+    .pill.focus-flag { background: var(--bad-bg); border-color: #fca5a5; color: var(--bad); }
+
+    /* Stage nav */
+    .stage-nav {
+      max-width: 1200px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .stage-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .stage-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .stage-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .stage-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Main container */
+    .container {
+      max-width: 1200px;
+      margin: 18px auto 48px;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    h1, h2, h3 { margin: 0 0 10px; line-height: 1.25; }
+    h1 { font-size: 1.55rem; }
+    h2 { font-size: 1.25rem; }
+    h3 { font-size: 1.05rem; }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.88rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+    /* Buttons & inputs */
+    button {
+      font-family: var(--sans);
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: transform 0.06s ease, background 0.15s ease;
+    }
+    button:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-2); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { border-color: var(--primary); }
+    .btn-danger { background: var(--bad); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 0.84rem; }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-family: var(--sans);
+      background: #fff;
+    }
+
+    /* Callouts */
+    .callout {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border-left: 4px solid var(--primary);
+      background: #eff6ff;
+      margin: 12px 0;
+      font-size: 0.93rem;
+    }
+    .callout.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+    .callout.ok { border-left-color: var(--ok); background: var(--ok-bg); }
+    .callout.bad { border-left-color: var(--bad); background: var(--bad-bg); }
+
+    /* Simulator */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 1.1fr) minmax(280px, 0.9fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .sim-layout { grid-template-columns: 1fr; } }
+    .bohr-box {
+      background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #e2e8f0;
+    }
+    .bohr-svg { width: 100%; max-width: 380px; height: auto; }
+    .particle-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .ctrl-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .ctrl-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .ctrl-val { font-size: 1.25rem; font-weight: 800; min-width: 34px; font-variant-numeric: tabular-nums; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
+
+    /* Exercises */
+    .ex-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Protected Test Area */
+    .test-shield {
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+    }
+    .option-list { display: grid; gap: 8px; margin-top: 12px; }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+    .option-btn:hover { border-color: var(--primary); background: #eff6ff; }
+    .option-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 90;
+      max-width: 390px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #fff;
+      box-shadow: var(--shadow);
+      font-size: 0.9rem;
+      display: none;
+    }
+    .toast.show { display: block; }
+    .toast.warn { background: #78350f; border: 1px solid #f59e0b; }
+    .toast.bad { background: #7f1d1d; border: 1px solid #f87171; }
+
+    /* Traffic light */
+    .traffic-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .tl-btn { padding: 7px 12px; border-radius: 999px; font-size: 0.84rem; border: 1px solid var(--border); background: var(--surface-2); }
+    .tl-btn.active-green { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .tl-btn.active-yellow { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .tl-btn.active-red { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+
+    pre.report-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 12px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">ХІМІЯ 8 • НУШ</span>
+        <span>Досліджуємо будову атома</span>
+      </div>
+      <div class="telemetry">
+        <span class="pill" id="studentPill">Учень: —</span>
+        <span class="pill timer" id="masterTimerPill">Урок: 45:00</span>
+        <span class="pill" id="focusPill">Втрати фокусу: 0</span>
+        <button class="btn-secondary btn-sm" id="teacherToggleBtn" type="button">Режим вчителя</button>
+      </div>
+    </div>
+    <nav class="stage-nav" aria-label="Етапи уроку">
+      <button class="stage-btn active" data-stage="0" type="button">0–5 хв · Мотивація</button>
+      <button class="stage-btn" data-stage="1" type="button">5–13 хв · Конспект</button>
+      <button class="stage-btn" data-stage="2" type="button">13–23 хв · Симулятор</button>
+      <button class="stage-btn" data-stage="3" type="button">23–31 хв · Вправи</button>
+      <button class="stage-btn" data-stage="4" type="button">31–41 хв · Тест</button>
+      <button class="stage-btn" data-stage="5" type="button">41–45 хв · Звіт</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Start Gate Banner -->
+    <section class="card" id="startGate">
+      <h1>Самооцінювання навчальних результатів з теми «Досліджуємо будову атома»</h1>
+      <p class="muted">
+        Онлайн-урок розрахований на <strong>45 хвилин</strong> за підручником О. Г. Ярошенко, Т. В. Коршевнюк (8 клас).
+        Введіть прізвище, ім’я та код спроби (або клас), щоб запустити таймер і відкрити етапи.
+      </p>
+      <div class="grid-2" style="margin-top:12px;">
+        <div>
+          <label class="small" for="studentNameInput"><strong>Прізвище та ім’я учня</strong></label>
+          <input id="studentNameInput" type="text" placeholder="Наприклад: Коваленко Олена, 8-Б" />
+        </div>
+        <div>
+          <label class="small" for="attemptCodeInput"><strong>Код уроку / варіанту (необов’язково)</strong></label>
+          <input id="attemptCodeInput" type="text" placeholder="Наприклад: ATOM-8B" />
+        </div>
+      </div>
+      <div class="callout warn" style="margin-top:14px;">
+        <strong>Правила антиспішування:</strong> під час тесту заборонено повертатися до попередніх питань, копіювати текст або відкривати інші вкладки.
+        Лічильник фіксує втрату фокусу; після <strong>3 порушень</strong> у звіті з’являється позначка для вчителя.
+      </div>
+      <button class="btn-primary" id="startLessonBtn" type="button">Розпочати урок (45:00)</button>
+    </section>
+
+    <!-- Stage 0: Motivation (0-5 min) -->
+    <section class="card stage-panel hidden" id="stage-0">
+      <h2>Етап 1. Мотивація та правила роботи (0–5 хв)</h2>
+      <p>
+        Сьогодні ми перевіримо, як ти розумієш будову атома: чи вмієш знаходити протони, нейтрони та електрони за Періодичною системою,
+        визначати заряд ядра й відносну атомну масу (округлену) для елементів перших трьох періодів.
+      </p>
+      <div class="grid-3">
+        <div class="stat-card">
+          <div class="stat-label">Крок 1 · Конспект</div>
+          <div class="small" style="margin-top:4px;">Згадаємо ключові формули та правила за 8 хв.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Крок 2 · Симулятор</div>
+          <div class="small" style="margin-top:4px;">Зберемо 3 атоми на час у моделі Бора.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Крок 3 · Тест і звіт</div>
+          <div class="small" style="margin-top:4px;">10 випадкових запитань + карта самооцінювання.</div>
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <button class="btn-primary" data-go="1" type="button">Перейти до конспекту →</button>
+      </div>
+    </section>
+
+    <!-- Stage 1: Summary (5-13 min) -->
+    <section class="card stage-panel hidden" id="stage-1">
+      <h2>Етап 2. Опорний конспект та пояснення (5–13 хв)</h2>
+      <div class="grid-2">
+        <div class="ex-item">
+          <h3>1. Складові атома</h3>
+          <ul style="margin:6px 0 0; padding-left:18px;">
+            <li><strong>Протони (p⁺)</strong> — заряд +1, у ядрі. Кількість = <strong>порядковому номеру (Z)</strong>.</li>
+            <li><strong>Нейтрони (n⁰)</strong> — заряд 0, у ядрі. <strong>N ≈ Aᵣ − Z</strong> (округлене значення).</li>
+            <li><strong>Електрони (e⁻)</strong> — заряд −1, рухаються навколо ядра. У нейтральному атомі <strong>e⁻ = p⁺ = Z</strong>.</li>
+          </ul>
+        </div>
+        <div class="ex-item">
+          <h3>2. Електронні оболонки (перші 3 періоди)</h3>
+          <ul style="margin:6px 0 0; padding-left:18px;">
+            <li>Кількість заповнених оболонок = <strong>номеру періоду</strong>.</li>
+            <li>Максимум електронів: 1-й шар — <strong>2</strong>, 2-й шар — <strong>8</strong>, 3-й шар — <strong>8</strong> (для елементів до № 20 у базовому курсі).</li>
+            <li>Для елементів головних підгруп число e⁻ на зовнішньому шарі = <strong>номеру групи</strong>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Алгоритм розрахунку за 3 кроки:</strong>
+        (1) Знайди Z у таблиці → це p⁺ і e⁻.
+        (2) Округли Aᵣ до цілого → це нуклонне число A.
+        (3) Відніми: n⁰ = A − Z.
+      </div>
+      <button class="btn-primary" data-go="2" type="button">Перейти до симулятора →</button>
+    </section>
+
+    <!-- Stage 2: Simulator (13-23 min) -->
+    <section class="card stage-panel hidden" id="stage-2">
+      <h2>Етап 3. Симулятор «Збери атом» (13–23 хв)</h2>
+      <p class="muted">Змінюй кількість частинок і виконай 3 мікрозавдання. Для нейтрального атома кількість електронів має дорівнювати кількості протонів.</p>
+
+      <div class="callout ok" id="simMissionBox">
+        <strong>Мікрозавдання 1/3:</strong> Збери нейтральний атом <strong>Карбону (C)</strong> (Z = 6, A ≈ 12).
+      </div>
+
+      <div class="sim-layout">
+        <div class="bohr-box">
+          <svg class="bohr-svg" id="bohrSvg" viewBox="0 0 400 400" aria-label="Модель Бора атома"></svg>
+          <div class="small" id="bohrCaption" style="margin-top:6px; color:#cbd5e1;">Оболонки: —</div>
+        </div>
+
+        <div>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-label">Елемент</div>
+              <div class="stat-value" id="simElement">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Заряд атома/йона</div>
+              <div class="stat-value" id="simCharge">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Нуклонне число (A)</div>
+              <div class="stat-value" id="simMass">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Виконано місій</div>
+              <div class="stat-value" id="simMissionsDone">0 / 3</div>
+            </div>
+          </div>
+
+          <div class="particle-controls">
+            <div class="ctrl-box">
+              <div class="small"><strong>Протони (p⁺)</strong></div>
+              <div class="ctrl-row">
+                <button class="btn-secondary btn-sm" data-p="p" data-d="-1" type="button">−</button>
+                <span class="ctrl-val" id="valP">6</span>
+                <button class="btn-secondary btn-sm" data-p="p" data-d="1" type="button">+</button>
+              </div>
+            </div>
+            <div class="ctrl-box">
+              <div class="small"><strong>Нейтрони (n⁰)</strong></div>
+              <div class="ctrl-row">
+                <button class="btn-secondary btn-sm" data-p="n" data-d="-1" type="button">−</button>
+                <span class="ctrl-val" id="valN">6</span>
+                <button class="btn-secondary btn-sm" data-p="n" data-d="1" type="button">+</button>
+              </div>
+            </div>
+            <div class="ctrl-box">
+              <div class="small"><strong>Електрони (e⁻)</strong></div>
+              <div class="ctrl-row">
+                <button class="btn-secondary btn-sm" data-p="e" data-d="-1" type="button">−</button>
+                <span class="ctrl-val" id="valE">6</span>
+                <button class="btn-secondary btn-sm" data-p="e" data-d="1" type="button">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-primary" id="checkMissionBtn" type="button">Перевірити мікрозавдання</button>
+            <button class="btn-secondary" data-go="3" type="button">До вправ →</button>
+          </div>
+          <div id="simFeedback" class="small" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 3: Exercises (23-31 min) -->
+    <section class="card stage-panel hidden" id="stage-3">
+      <h2>Етап 4. Тренувальні вправи з підказками (23–31 хв)</h2>
+
+      <div class="ex-item">
+        <h3>Вправа 1. Встанови відповідність</h3>
+        <div class="match-grid">
+          <div>
+            <label class="small"><strong>Протон (p⁺)</strong></label>
+            <select id="matchP">
+              <option value="">Обери характеристику…</option>
+              <option value="plus">Заряд +1, у ядрі</option>
+              <option value="zero">Заряд 0, у ядрі</option>
+              <option value="minus">Заряд −1, на оболонках</option>
+            </select>
+          </div>
+          <div>
+            <label class="small"><strong>Нейтрон (n⁰)</strong></label>
+            <select id="matchN">
+              <option value="">Обери характеристику…</option>
+              <option value="plus">Заряд +1, у ядрі</option>
+              <option value="zero">Заряд 0, у ядрі</option>
+              <option value="minus">Заряд −1, на оболонках</option>
+            </select>
+          </div>
+          <div>
+            <label class="small"><strong>Електрон (e⁻)</strong></label>
+            <select id="matchE">
+              <option value="">Обери характеристику…</option>
+              <option value="plus">Заряд +1, у ядрі</option>
+              <option value="zero">Заряд 0, у ядрі</option>
+              <option value="minus">Заряд −1, на оболонках</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-secondary btn-sm" style="margin-top:10px;" id="checkMatchBtn" type="button">Перевірити вправу 1</button>
+        <div id="matchFb" class="small" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="ex-item">
+        <h3>Вправа 2. Знайди помилку в твердженні</h3>
+        <p class="small">«У нейтральному атомі Натрію (№ 11, A ≈ 23) міститься 11 протонів, 12 нейтронів і 12 електронів».</p>
+        <div class="grid-2">
+          <select id="errorSelect">
+            <option value="">Що саме неправильно?</option>
+            <option value="e">Кількість електронів має бути 11, а не 12</option>
+            <option value="p">Кількість протонів має бути 12</option>
+            <option value="n">Кількість нейтронів має бути 23</option>
+          </select>
+          <button class="btn-secondary btn-sm" id="checkErrorBtn" type="button">Перевірити вправу 2</button>
+        </div>
+        <div id="errorFb" class="small" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="ex-item">
+        <h3>Вправа 3. Заповни пропуск та обчисли (параметрична)</h3>
+        <p class="small" id="calcPrompt">Завантажується…</p>
+        <div class="grid-3">
+          <input id="calcP" type="text" placeholder="Протони (p⁺)" />
+          <input id="calcN" type="text" placeholder="Нейтрони (n⁰)" />
+          <input id="calcE" type="text" placeholder="Електрони (e⁻)" />
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-secondary btn-sm" id="checkCalcBtn" type="button">Перевірити вправу 3</button>
+          <button class="btn-primary" data-go="4" type="button">Перейти до тесту (31–41 хв) →</button>
+        </div>
+        <div id="calcFb" class="small" style="margin-top:6px;"></div>
+      </div>
+    </section>
+
+    <!-- Stage 4: Timed Protected Test (31-41 min) -->
+    <section class="card stage-panel hidden test-shield" id="stage-4">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <h2>Етап 5. Тест самооцінювання (31–41 хв)</h2>
+        <span class="pill timer" id="qTimerPill">Питання: 00:50</span>
+      </div>
+      <p class="muted small" id="testProgressText">Питання 1 з 10 · Повернення до попередніх питань вимкнено</p>
+
+      <div id="testStartBox">
+        <div class="callout warn">
+          <strong>Увага!</strong> Тест містить <strong>10 випадкових запитань</strong> із банку (24 завдання для елементів 1–3 періодів).
+          На кожне питання відводиться <strong>50 секунд</strong>. Відповіді під час тесту не показуються; автоздача відбудеться після останнього питання або по завершенню часу.
+        </div>
+        <button class="btn-primary" id="startTestBtn" type="button">Почати тест</button>
+      </div>
+
+      <div id="testRunnerBox" class="hidden">
+        <div class="ex-item">
+          <div id="qText" style="font-weight:700; font-size:1.05rem;"></div>
+          <div class="option-list" id="qOptions"></div>
+        </div>
+        <button class="btn-primary" id="nextQBtn" type="button">Підтвердити і далі →</button>
+      </div>
+
+      <div id="testDoneBox" class="hidden">
+        <div class="callout ok">
+          <strong>Тест завершено!</strong> Результати зафіксовано. Перейдіть до звіту та карти самооцінювання.
+        </div>
+        <button class="btn-primary" data-go="5" type="button">Відкрити звіт →</button>
+      </div>
+    </section>
+
+    <!-- Stage 5: Self-Assessment & Report (41-45 min) -->
+    <section class="card stage-panel hidden" id="stage-5">
+      <h2>Етап 6. Карта самооцінювання та звіт (41–45 хв)</h2>
+
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="stat-card">
+          <div class="stat-label">Тест самооцінювання</div>
+          <div class="stat-value" id="repScore">— / 10</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Витрачено часу</div>
+          <div class="stat-value" id="repTime">00:00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Статус антиспішування</div>
+          <div class="stat-value" id="repIntegrity">ОК</div>
+        </div>
+      </div>
+
+      <div class="ex-item">
+        <h3>Карта самооцінювання (світлофор НУШ)</h3>
+        <div id="trafficList"></div>
+      </div>
+
+      <div class="ex-item">
+        <h3>Звіт учня та код верифікації</h3>
+        <pre class="report-box" id="reportText">Ще немає даних звіту.</pre>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-secondary btn-sm" id="copyReportBtn" type="button">Копіювати звіт</button>
+          <button class="btn-secondary btn-sm" id="downloadJsonBtn" type="button">Завантажити JSON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Teacher Panel -->
+    <section class="card hidden" id="teacherPanel">
+      <h2>Режим вчителя (ключ та журнал подій)</h2>
+      <p class="small muted">Використовується для перевірки спроб учнів, перегляду журналу фокусу та розбору питань після уроку.</p>
+      <pre class="report-box" id="teacherLogBox"></pre>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      // Periodic table subset (periods 1-3 + Ca for completeness)
+      const ELEMENTS = {
+        1: { sym: "H", name: "Гідроген", mass: 1 },
+        2: { sym: "He", name: "Гелій", mass: 4 },
+        3: { sym: "Li", name: "Літій", mass: 7 },
+        4: { sym: "Be", name: "Берилій", mass: 9 },
+        5: { sym: "B", name: "Бор", mass: 11 },
+        6: { sym: "C", name: "Карбон", mass: 12 },
+        7: { sym: "N", name: "Нітроген", mass: 14 },
+        8: { sym: "O", name: "Оксиген", mass: 16 },
+        9: { sym: "F", name: "Флуор", mass: 19 },
+        10: { sym: "Ne", name: "Неон", mass: 20 },
+        11: { sym: "Na", name: "Натрій", mass: 23 },
+        12: { sym: "Mg", name: "Магній", mass: 24 },
+        13: { sym: "Al", name: "Алюміній", mass: 27 },
+        14: { sym: "Si", name: "Силіцій", mass: 28 },
+        15: { sym: "P", name: "Фосфор", mass: 31 },
+        16: { sym: "S", name: "Сульфур", mass: 32 },
+        17: { sym: "Cl", name: "Хлор", mass: 35.5 },
+        18: { sym: "Ar", name: "Аргон", mass: 40 }
+      };
+
+      // 24-question bank (periods 1-3)
+      const QUESTION_BANK = [
+        { q: "Яка частинка атома має позитивний заряд?", opts: ["Протон", "Нейтрон", "Електрон", "Фотон"], a: 0 },
+        { q: "Скільки протонів у ядрі атома Оксигену (№ 8)?", opts: ["8", "16", "6", "2"], a: 0 },
+        { q: "Який заряд має електрон?", opts: ["−1", "+1", "0", "+2"], a: 0 },
+        { q: "Скільки електронів у нейтральному атомі Натрію (№ 11)?", opts: ["11", "23", "12", "1"], a: 0 },
+        { q: "Скільки нейтронів у нукліді Карбону-12 (Z = 6, A = 12)?", opts: ["6", "12", "18", "0"], a: 0 },
+        { q: "Який елемент 2-го періоду має 7 електронів на зовнішньому шарі?", opts: ["Флуор", "Оксиген", "Неон", "Карбон"], a: 0 },
+        { q: "Скільки електронних оболонок заповнено в атома Магнію (3-й період)?", opts: ["3", "2", "1", "8"], a: 0 },
+        { q: "Яке число в Періодичній системі відповідає кількості протонів?", opts: ["Порядковий номер", "Номер групи", "Номер періоду", "Кількість ізотопів"], a: 0 },
+        { q: "Скільки нейтронів містить атом Флуору (Z = 9, A ≈ 19)?", opts: ["10", "9", "19", "28"], a: 0 },
+        { q: "Який елемент має розподіл електронів 2, 8, 1?", opts: ["Натрій", "Алюміній", "Хлор", "Неон"], a: 0 },
+        { q: "Яка частинка НЕ має електричного заряду?", opts: ["Нейтрон", "Протон", "Електрон", "Катіон"], a: 0 },
+        { q: "Скільки електронів у нейтральному атомі Гелію (№ 2)?", opts: ["2", "4", "1", "8"], a: 0 },
+        { q: "Скільки нейтронів у нукліді Оксигену-16 (Z = 8, A = 16)?", opts: ["8", "16", "24", "4"], a: 0 },
+        { q: "Який елемент 3-го періоду має 6 електронів на зовнішньому шарі?", opts: ["Сульфур", "Фосфор", "Силіцій", "Аргон"], a: 0 },
+        { q: "Що показує нуклонне число (округлене Aᵣ)?", opts: ["Суму p⁺ та n⁰", "Лише число e⁻", "Номер періоду", "Заряд ядра"], a: 0 },
+        { q: "Скільки протонів у ядрі атома Алюмінію (№ 13)?", opts: ["13", "27", "14", "3"], a: 0 },
+        { q: "Який атом має 2 електронні оболонки та 4 валентні електрони?", opts: ["Карбон", "Силіцій", "Берилій", "Нітроген"], a: 0 },
+        { q: "Скільки нейтронів в атомі Неону (Z = 10, A ≈ 20)?", opts: ["10", "20", "30", "8"], a: 0 },
+        { q: "Який елемент 3-го періоду є інертним газом?", opts: ["Аргон", "Неон", "Хлор", "Магній"], a: 0 },
+        { q: "Скільки електронів у нейтральному атомі Фосфору (№ 15)?", opts: ["15", "31", "16", "5"], a: 0 },
+        { q: "Який заряд ядра атома Хлору (№ 17)?", opts: ["+17", "−17", "+35", "0"], a: 0 },
+        { q: "Скільки нейтронів у нукліді Магнію-24 (Z = 12, A = 24)?", opts: ["12", "24", "36", "2"], a: 0 },
+        { q: "Який елемент має 1 електрон на зовнішньому шарі в 2-му періоді?", opts: ["Літій", "Натрій", "Гідроген", "Берилій"], a: 0 },
+        { q: "Скільки електронів може максимально містити 1-й шар?", opts: ["2", "8", "18", "1"], a: 0 }
+      ];
+
+      const CRITERIA = [
+        "Розрізняю протони, нейтрони та електрони і знаю їхні заряди",
+        "Визначаю p⁺, n⁰ та e⁻ за Періодичною системою елементів",
+        "Розумію зв’язок періоду з кількістю оболонок і групи з e⁻ на зовнішньому шарі",
+        "Вмію працювати з моделлю атома під таймер без списування"
+      ];
+
+      const MISSIONS = [
+        { label: "Мікрозавдання 1/3: Збери нейтральний атом Карбону (C) (p⁺=6, n⁰=6, e⁻=6).", p: 6, n: 6, e: 6 },
+        { label: "Мікрозавдання 2/3: Збери нейтральний атом Оксигену (O) (p⁺=8, n⁰=8, e⁻=8).", p: 8, n: 8, e: 8 },
+        { label: "Мікрозавдання 3/3: Збери нейтральний атом Натрію (Na) (p⁺=11, n⁰=12, e⁻=11).", p: 11, n: 12, e: 11 }
+      ];
+
+      // App state
+      const state = {
+        started: false,
+        studentName: "",
+        attemptCode: "",
+        stage: 0,
+        masterSecLeft: 45 * 60,
+        elapsedSec: 0,
+        focusLosses: 0,
+        logs: [],
+        sim: { p: 6, n: 6, e: 6, missionIdx: 0, missionsDone: 0 },
+        calcTarget: null,
+        test: {
+          active: false,
+          done: false,
+          questions: [],
+          idx: 0,
+          selected: null,
+          score: 0,
+          qSecLeft: 50,
+          answers: []
+        },
+        traffic: [null, null, null, null],
+        attemptHash: ""
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg, type = "") {
+        const el = $("toast");
+        el.textContent = msg;
+        el.className = "toast show " + type;
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { el.className = "toast"; }, 3800);
+      }
+
+      function addLog(event) {
+        const stamp = new Date().toLocaleTimeString("uk-UA");
+        state.logs.push(`[${stamp}] ${event}`);
+        renderTeacherPanel();
+      }
+
+      function fmtTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = String(Math.floor(s / 60)).padStart(2, "0");
+        const r = String(s % 60).padStart(2, "0");
+        return `${m}:${r}`;
+      }
+
+      function computeHash(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return "CHK-" + (h >>> 0).toString(16).toUpperCase().padStart(8, "0");
+      }
+
+      function setStage(idx) {
+        if (!state.started) {
+          showToast("Спочатку введіть дані учня та натисніть «Розпочати урок».", "warn");
+          return;
+        }
+        if (state.test.active && idx !== 4) {
+          showToast("Під час активного тесту перехід на інші етапи заблоковано.", "warn");
+          return;
+        }
+        state.stage = idx;
+        document.querySelectorAll(".stage-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.stage) === idx));
+        document.querySelectorAll(".stage-panel").forEach((p) => p.classList.add("hidden"));
+        $(`stage-${idx}`).classList.remove("hidden");
+        if (idx === 5) renderReport();
+      }
+
+      // Start lesson
+      $("startLessonBtn").addEventListener("click", () => {
+        const name = $("studentNameInput").value.trim();
+        if (name.length < 2) {
+          showToast("Введіть прізвище та ім’я учня.", "warn");
+          return;
+        }
+        state.studentName = name;
+        state.attemptCode = $("attemptCodeInput").value.trim() || "ATOM-8";
+        state.started = true;
+        $("studentPill").textContent = `Учень: ${name}`;
+        $("startGate").classList.add("hidden");
+        addLog(`Старт уроку: ${name} (код: ${state.attemptCode})`);
+        initCalcExercise();
+        setStage(0);
+      });
+
+      document.querySelectorAll(".stage-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setStage(Number(btn.dataset.stage)));
+      });
+      document.querySelectorAll("[data-go]").forEach((btn) => {
+        btn.addEventListener("click", () => setStage(Number(btn.dataset.go)));
+      });
+
+      // Master timer
+      setInterval(() => {
+        if (!state.started) return;
+        state.elapsedSec += 1;
+        if (state.masterSecLeft > 0) state.masterSecLeft -= 1;
+        const pill = $("masterTimerPill");
+        pill.textContent = `Урок: ${fmtTime(state.masterSecLeft)}`;
+        pill.classList.toggle("urgent", state.masterSecLeft <= 180);
+
+        if (state.test.active) {
+          state.test.qSecLeft -= 1;
+          $("qTimerPill").textContent = `Питання: ${fmtTime(state.test.qSecLeft)}`;
+          $("qTimerPill").classList.toggle("urgent", state.test.qSecLeft <= 10);
+          if (state.test.qSecLeft <= 0) {
+            advanceQuestion(true);
+          }
+        }
+      }, 1000);
+
+      // Focus-loss anti-cheat
+      function recordFocusLoss(reason) {
+        if (!state.started || state.test.done) return;
+        state.focusLosses += 1;
+        const pill = $("focusPill");
+        pill.textContent = `Втрати фокусу: ${state.focusLosses}`;
+        if (state.focusLosses >= 3) {
+          pill.className = "pill focus-flag";
+          showToast("Увага! Зафіксовано 3+ втрати фокусу. У звіті з’явиться позначка для вчителя.", "bad");
+        } else {
+          pill.className = "pill focus-warn";
+          showToast(`Попередження: втрата фокусу (${reason}). Спроба ${state.focusLosses}/3.`, "warn");
+        }
+        addLog(`Втрата фокусу (${reason}), всього: ${state.focusLosses}`);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) recordFocusLoss("перемикання вкладки");
+      });
+      window.addEventListener("blur", () => {
+        if (state.started && !document.hidden) recordFocusLoss("втрата фокусу вікна");
+      });
+
+      // Simulator (Bohr model)
+      function distributeShells(electrons) {
+        const caps = [2, 8, 8];
+        const shells = [];
+        let rem = Math.max(0, electrons);
+        for (const cap of caps) {
+          if (rem <= 0) break;
+          const put = Math.min(rem, cap);
+          shells.push(put);
+          rem -= put;
+        }
+        return shells;
+      }
+
+      function renderSim() {
+        const { p, n, e, missionIdx, missionsDone } = state.sim;
+        $("valP").textContent = p;
+        $("valN").textContent = n;
+        $("valE").textContent = e;
+
+        const el = ELEMENTS[p];
+        const charge = p - e;
+        $("simElement").textContent = el ? `${el.sym} · ${el.name}` : p === 0 ? "—" : `Z=${p}`;
+        $("simCharge").textContent = charge > 0 ? `+${charge}` : String(charge);
+        $("simMass").textContent = String(p + n);
+        $("simMissionsDone").textContent = `${missionsDone} / ${MISSIONS.length}`;
+
+        const shells = distributeShells(e);
+        $("bohrCaption").textContent = shells.length ? `Оболонки: ${shells.join(", ")}` : "Оболонки: —";
+
+        const svg = $("bohrSvg");
+        const cx = 200, cy = 200;
+        let html = "";
+        shells.forEach((count, sIdx) => {
+          const r = 56 + sIdx * 36;
+          html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="1.5" stroke-dasharray="4 4" />`;
+          for (let i = 0; i < count; i++) {
+            const angle = (2 * Math.PI * i) / count - Math.PI / 2;
+            const ex = cx + r * Math.cos(angle);
+            const ey = cy + r * Math.sin(angle);
+            html += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="5.5" fill="#38bdf8" />`;
+          }
+        });
+        html += `<circle cx="${cx}" cy="${cy}" r="28" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />`;
+        html += `<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">${el ? el.sym : p}</text>`;
+        svg.innerHTML = html;
+
+        const mission = MISSIONS[Math.min(missionIdx, MISSIONS.length - 1)];
+        $("simMissionBox").innerHTML = missionsDone >= MISSIONS.length
+          ? "<strong>Усі 3 мікрозавдання виконано!</strong> Можна переходити до вправ."
+          : `<strong>${mission.label}</strong>`;
+      }
+
+      document.querySelectorAll("[data-p]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.p;
+          const delta = Number(btn.dataset.d);
+          state.sim[key] = Math.max(0, Math.min(18, state.sim[key] + delta));
+          renderSim();
+        });
+      });
+
+      $("checkMissionBtn").addEventListener("click", () => {
+        const m = MISSIONS[state.sim.missionIdx];
+        if (!m) return;
+        const ok = state.sim.p === m.p && state.sim.n === m.n && state.sim.e === m.e;
+        if (ok) {
+          state.sim.missionsDone += 1;
+          state.sim.missionIdx = Math.min(MISSIONS.length - 1, state.sim.missionIdx + 1);
+          $("simFeedback").innerHTML = `<span style="color:var(--ok);font-weight:700;">Вірно! Мікрозавдання зараховано.</span>`;
+          addLog(`Симулятор: виконано місію ${state.sim.missionsDone}/3`);
+          renderSim();
+        } else {
+          $("simFeedback").innerHTML = `<span style="color:var(--bad);">Підказка: звіри p⁺, n⁰ та e⁻ з умовою мікрозавдання.</span>`;
+        }
+      });
+
+      // Exercises
+      $("checkMatchBtn").addEventListener("click", () => {
+        const ok = $("matchP").value === "plus" && $("matchN").value === "zero" && $("matchE").value === "minus";
+        $("matchFb").innerHTML = ok
+          ? `<span style="color:var(--ok);font-weight:700;">Правильно!</span>`
+          : `<span style="color:var(--warn);">Алгоритм-підказка: у ядрі — p⁺ (+1) і n⁰ (0); навколо ядра — e⁻ (−1).</span>`;
+      });
+
+      $("checkErrorBtn").addEventListener("click", () => {
+        const ok = $("errorSelect").value === "e";
+        $("errorFb").innerHTML = ok
+          ? `<span style="color:var(--ok);font-weight:700;">Вірно! У нейтральному атомі e⁻ = p⁺ = 11.</span>`
+          : `<span style="color:var(--warn);">Алгоритм-підказка: перевір рівність e⁻ = Z для нейтрального атома.</span>`;
+      });
+
+      function initCalcExercise() {
+        const keys = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+        const z = keys[Math.floor(Math.random() * keys.length)];
+        const el = ELEMENTS[z];
+        const a = Math.round(el.mass);
+        state.calcTarget = { z, n: a - z, e: z };
+        $("calcPrompt").textContent = `Елемент: ${el.name} (${el.sym}), порядковий номер Z = ${z}, округлене Aᵣ ≈ ${a}. Знайди p⁺, n⁰ та e⁻:`;
+      }
+
+      $("checkCalcBtn").addEventListener("click", () => {
+        const t = state.calcTarget;
+        if (!t) return;
+        const p = Number($("calcP").value.trim());
+        const n = Number($("calcN").value.trim());
+        const e = Number($("calcE").value.trim());
+        if (p === t.z && n === t.n && e === t.e) {
+          $("calcFb").innerHTML = `<span style="color:var(--ok);font-weight:700;">Чудово! Усі значення обчислено правильно.</span>`;
+        } else {
+          $("calcFb").innerHTML = `<span style="color:var(--warn);">Алгоритм-підказка: p⁺ = Z, e⁻ = Z, а n⁰ = A − Z.</span>`;
+        }
+      });
+
+      // Test protection (copy/context menu inside test shield)
+      const shield = document.querySelector(".test-shield");
+      shield.addEventListener("contextmenu", (e) => { if (state.test.active) e.preventDefault(); });
+      shield.addEventListener("copy", (e) => { if (state.test.active) e.preventDefault(); });
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      $("startTestBtn").addEventListener("click", () => {
+        const picked = shuffle(QUESTION_BANK).slice(0, 10).map((item) => {
+          const correctText = item.opts[item.a];
+          const shuffledOpts = shuffle(item.opts);
+          return { q: item.q, opts: shuffledOpts, answerIdx: shuffledOpts.indexOf(correctText) };
+        });
+        state.test = {
+          active: true,
+          done: false,
+          questions: picked,
+          idx: 0,
+          selected: null,
+          score: 0,
+          qSecLeft: 50,
+          answers: []
+        };
+        $("testStartBox").classList.add("hidden");
+        $("testRunnerBox").classList.remove("hidden");
+        addLog("Розпочато тест самооцінювання (10 питань)");
+        renderQuestion();
+      });
+
+      function renderQuestion() {
+        const qObj = state.test.questions[state.test.idx];
+        state.test.selected = null;
+        state.test.qSecLeft = 50;
+        $("testProgressText").textContent = `Питання ${state.test.idx + 1} з ${state.test.questions.length} · Повернення до попередніх питань вимкнено`;
+        $("qText").textContent = qObj.q;
+        const box = $("qOptions");
+        box.innerHTML = "";
+        qObj.opts.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            state.test.selected = i;
+            box.querySelectorAll(".option-btn").forEach((b, idx) => b.classList.toggle("selected", idx === i));
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function advanceQuestion(timedOut = false) {
+        const t = state.test;
+        const qObj = t.questions[t.idx];
+        const chosen = t.selected;
+        const isCorrect = chosen === qObj.answerIdx;
+        if (isCorrect) t.score += 1;
+        t.answers.push({ q: qObj.q, chosen, correct: qObj.answerIdx, timedOut, isCorrect });
+
+        t.idx += 1;
+        if (t.idx >= t.questions.length) {
+          t.active = false;
+          t.done = true;
+          $("testRunnerBox").classList.add("hidden");
+          $("testDoneBox").classList.remove("hidden");
+          addLog(`Тест завершено. Результат: ${t.score}/10`);
+          renderReport();
+        } else {
+          renderQuestion();
+        }
+      }
+
+      $("nextQBtn").addEventListener("click", () => {
+        if (state.test.selected === null) {
+          showToast("Оберіть варіант відповіді перед переходом далі.", "warn");
+          return;
+        }
+        advanceQuestion(false);
+      });
+
+      // Self-assessment traffic light
+      function renderTraffic() {
+        const host = $("trafficList");
+        host.innerHTML = "";
+        CRITERIA.forEach((label, i) => {
+          const wrap = document.createElement("div");
+          wrap.style.marginBottom = "10px";
+          wrap.innerHTML = `<div class="small"><strong>${i + 1}. ${label}</strong></div>`;
+          const row = document.createElement("div");
+          row.className = "traffic-row";
+          const defs = [
+            { val: "green", txt: "Впевнено", cls: "active-green" },
+            { val: "yellow", txt: "Потребую практики", cls: "active-yellow" },
+            { val: "red", txt: "Складно", cls: "active-red" }
+          ];
+          defs.forEach((d) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "tl-btn" + (state.traffic[i] === d.val ? " " + d.cls : "");
+            b.textContent = d.txt;
+            b.addEventListener("click", () => {
+              state.traffic[i] = d.val;
+              renderTraffic();
+              renderReport();
+            });
+            row.appendChild(b);
+          });
+          wrap.appendChild(row);
+          host.appendChild(wrap);
+        });
+      }
+
+      function buildReportObject() {
+        const flagged = state.focusLosses >= 3;
+        const base = [
+          state.studentName,
+          state.attemptCode,
+          state.test.score,
+          state.elapsedSec,
+          state.focusLosses
+        ].join("|");
+        state.attemptHash = computeHash(base);
+
+        return {
+          title: "Досліджуємо будову атома — Самооцінювання (8 клас, Ярошенко)",
+          student: state.studentName || "—",
+          attemptCode: state.attemptCode || "—",
+          testDone: state.test.done,
+          score: `${state.test.score}/10`,
+          missionsDone: `${state.sim.missionsDone}/3`,
+          elapsedTime: fmtTime(state.elapsedSec),
+          focusLosses: state.focusLosses,
+          integrityFlag: flagged ? "ПІДОЗРА НА ПОРУШЕННЯ (3+)" : "ОК",
+          traffic: state.traffic,
+          verificationHash: state.attemptHash
+        };
+      }
+
+      function renderReport() {
+        const r = buildReportObject();
+        $("repScore").textContent = r.score;
+        $("repTime").textContent = r.elapsedTime;
+        $("repIntegrity").textContent = r.integrityFlag;
+        $("repIntegrity").style.color = state.focusLosses >= 3 ? "var(--bad)" : "var(--ok)";
+        $("reportText").textContent = JSON.stringify(r, null, 2);
+      }
+
+      $("copyReportBtn").addEventListener("click", () => {
+        const ta = document.createElement("textarea");
+        ta.value = $("reportText").textContent;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Звіт скопійовано в буфер обміну.", "ok");
+      });
+
+      $("downloadJsonBtn").addEventListener("click", () => {
+        const blob = new Blob([$("reportText").textContent], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `atom-report-${state.attemptHash || "draft"}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      $("teacherToggleBtn").addEventListener("click", () => {
+        $("teacherPanel").classList.toggle("hidden");
+        renderTeacherPanel();
+      });
+
+      function renderTeacherPanel() {
+        const r = buildReportObject();
+        const lines = [
+          `Код верифікації: ${r.verificationHash}`,
+          `Статус антиспішування: ${r.integrityFlag}`,
+          `Журнал подій:`,
+          ...state.logs
+        ];
+        if (state.test.done) {
+          lines.push("", "Розбір відповідей тесту:");
+          state.test.answers.forEach((item, idx) => {
+            const chosenTxt = item.chosen === null ? "не обрано" : item.q;
+            lines.push(`${idx + 1}. ${item.isCorrect ? "ВІРНО" : "ПОМИЛКА"} (${chosenTxt})`);
+          });
+        }
+        $("teacherLogBox").textContent = lines.join("\n");
+      }
+
+      renderSim();
+      renderTraffic();
+    })();
+  </script>
+</body>
+</html>
